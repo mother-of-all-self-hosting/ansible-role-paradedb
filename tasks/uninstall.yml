@@ -46,6 +46,7 @@
               {{ paradedb_container_network }}
           register: paradedb_network_deletion_result
           changed_when: paradedb_container_network in paradedb_network_deletion_result.stdout
+          failed_when: paradedb_network_deletion_result.rc != 0 and 'not found' not in paradedb_network_deletion_result.stderr
 
 - name: Check existence of ParadeDB local data path
   ansible.builtin.stat:
