@@ -157,12 +157,6 @@ paradedb_container_image_registry_prefix: "{{ paradedb_container_image_registry_
 paradedb_container_image_registry_prefix_upstream: "{{ paradedb_container_image_registry_prefix_upstream_default }}"
 paradedb_container_image_registry_prefix_upstream_default: "docker.io/"
 
-# paradedb_container_image_suffix controls whether we use Alpine-based images (`-alpine`) or the normal Debian-based images.
-# Alpine-based ParadeDB images are smaller and we usually prefer them, but they don't work on ARM32 (tested on a Raspberry Pi 3 running Raspbian 10.7).
-# On ARM32, `-alpine` images fail with the following error:
-# > LOG:  startup process (PID 37) was terminated by signal 11: Segmentation fault
-paradedb_container_image_suffix: "{{ '-alpine' if paradedb_architecture in ['amd64', 'arm64'] else '' }}"
-
 paradedb_container_image_name: paradedb/paradedb
 
 paradedb_container_image_v15: "{{ paradedb_container_image_registry_prefix }}{{ paradedb_container_image_name }}:{{ paradedb_version }}-pg15"
@@ -310,14 +304,11 @@ paradedb_container_paradedb_bind_port: ""
 paradedb_container_shm_size: "256m"
 
 # The shell to use in the container.
-# See `paradedb_container_image_suffix`.
 #
 # On Debian-based container images, /bin/sh tends to point to `dash` , which is subpar
 # (no `set -o pipefail`, so most of our scripts would fail).
 # We'd prefer /bin/bash in such container images.
-#
-# On Alpine, /bin/sh is /bin/busybox, which is OK.
-paradedb_container_shell_path: "{{ '/bin/sh' if paradedb_container_image_suffix == '-alpine' else '/bin/bash' }}"
+paradedb_container_shell_path: "bin/bash"
 
 paradedb_systemd_required_services_list: "{{ [devture_systemd_docker_base_docker_service_name] if devture_systemd_docker_base_docker_service_name else [] }}"
 
